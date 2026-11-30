@@ -4,6 +4,7 @@ export const HOME_SECTION_LABELS: Record<HomeSectionId, { label: string; hint: s
   categories: { label: "Shop by category", hint: "Tiles for each top-level category" },
   "new-arrivals": { label: "New arrivals", hint: "A swipeable row of the newest products" },
   bestsellers: { label: "Best sellers", hint: "Products marked Bestseller or Featured" },
+  "custom-gallery": { label: "Custom designs showcase", hint: "Tagged custom DTF gallery and studio configurator CTA" },
   "shop-teaser": { label: "The collection", hint: "Six products with a Shop all link" },
   "collection-spotlight": { label: "Collection spotlight", hint: "A banner for a collection set to show on home" },
   lookbook: { label: "Lookbook", hint: "On-model photos" },

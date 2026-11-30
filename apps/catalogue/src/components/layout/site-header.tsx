@@ -78,11 +78,11 @@ export function SiteHeader({ nav, announcement }: { nav: NavData; announcement: 
     ...nav.menu.filter((m) => m.children.length > 0 || m.products.length > 0).map((m) => ({ id: m.id, label: m.name, href: m.href })),
   ]
   const plainLinks = [
-    ...nav.menu.filter((m) => m.children.length === 0 && m.products.length === 0).map((m) => ({ label: m.name, href: m.href })),
-    ...(nav.hasNew ? [{ label: "New", href: "/new/" }] : []),
-    ...(nav.hasSale ? [{ label: "Sale", href: "/sale/" }] : []),
-    ...(nav.collections.length > 0 ? [{ label: "Collections", href: "/collections/" }] : []),
-    { label: "Custom designs", href: "/custom-design/" },
+    ...nav.menu.filter((m) => m.children.length === 0 && m.products.length === 0).map((m) => ({ label: m.name, href: m.href, featured: false })),
+    ...(nav.hasNew ? [{ label: "New", href: "/new/", featured: false }] : []),
+    ...(nav.hasSale ? [{ label: "Sale", href: "/sale/", featured: false }] : []),
+    ...(nav.collections.length > 0 ? [{ label: "Collections", href: "/collections/", featured: false }] : []),
+    { label: "Custom designs", href: "/custom-design/", featured: true },
   ]
 
   return (
@@ -144,20 +144,40 @@ export function SiteHeader({ nav, announcement }: { nav: NavData; announcement: 
                   </li>
                 )
               })}
-              {plainLinks.map((link) => (
-                <li key={link.href} className="flex items-stretch">
-                  <Link
-                    href={link.href}
-                    onPointerEnter={(e) => e.pointerType === "mouse" && open && schedule(null, CLOSE_DELAY)}
-                    className={clsx(
-                      "font-hud flex items-center px-4 text-[11px] transition-colors hover:text-brand-accent",
-                      pathname === link.href || pathname.startsWith(link.href) ? "text-brand-accent" : "text-brand-bone/80"
-                    )}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+              {plainLinks.map((link) => {
+                const isCustom = link.featured
+                const active =
+                  pathname === link.href ||
+                  pathname.startsWith(link.href) ||
+                  (isCustom && (pathname.startsWith("/custom-tee") || pathname.startsWith("/custom-hoodie")))
+                return (
+                  <li key={link.href} className="flex items-center">
+                    <Link
+                      href={link.href}
+                      onPointerEnter={(e) => e.pointerType === "mouse" && open && schedule(null, CLOSE_DELAY)}
+                      className={clsx(
+                        "font-hud flex items-center text-[11px] transition-all",
+                        isCustom
+                          ? clsx(
+                              "ml-2 gap-1.5 border px-3.5 py-1.5 font-bold tracking-[0.1em]",
+                              active
+                                ? "border-brand-accent bg-brand-accent text-brand-graphite"
+                                : "border-brand-accent/60 bg-brand-accent/15 text-brand-accent hover:border-brand-accent hover:bg-brand-accent hover:text-brand-graphite"
+                            )
+                          : clsx("h-full px-4 hover:text-brand-accent", active ? "text-brand-accent" : "text-brand-bone/80")
+                      )}
+                    >
+                      {isCustom && (
+                        <span
+                          aria-hidden
+                          className={clsx("h-1.5 w-1.5 shrink-0", active ? "bg-brand-graphite" : "bg-brand-accent")}
+                        />
+                      )}
+                      {link.label}
+                    </Link>
+                  </li>
+                )
+              })}
             </ul>
           </nav>
 

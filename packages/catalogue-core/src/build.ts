@@ -1,5 +1,6 @@
 import { buildCategoryTree, flattenTree, type CategoryTreeNode } from "./category-tree"
 import { DEFAULT_SETTINGS } from "./constants"
+import { collectDesignProductLabels, normalizeCustomTags, splitGarmentLabels } from "./custom-tags"
 import { newestFirst, pickMenuProducts } from "./menu"
 import { descriptionToHtml, descriptionToText } from "./rich-text"
 import { normalizeHomeSections } from "./store-defaults"
@@ -10,6 +11,7 @@ import {
   type CatalogueCategoryNode,
   type CatalogueCollection,
   type CatalogueCustomDesign,
+  type CatalogueCustomDesignMedia,
   type CatalogueDesign,
   type CatalogueImage,
   type CatalogueMenuItem,
@@ -315,18 +317,22 @@ export function buildCatalogue(
     .filter((p) => p.title && p.html)
     .sort((a, b) => pageOrder(a.slug) - pageOrder(b.slug) || a.slug.localeCompare(b.slug))
 
+  const extraCustomImages = new Map<string, typeof raw.customDesignImages>()
+  for (const img of [...(raw.customDesignImages ?? [])].sort(bySortOrder)) {
+    const list = extraCustomImages.get(img.custom_design_id) ?? []
+    list.push(img)
+    extraCustomImages.set(img.custom_design_id, list)
+  }
+
   const customDesigns: CatalogueCustomDesign[] = []
   for (const row of [...(raw.customDesigns ?? [])].sort(bySortOrder)) {
     if (row.status !== "published") continue
     const title = row.title.trim()
     const garmentType = (row.garment_type ?? "").trim()
+    const baseLabels = splitGarmentLabels(garmentType)
     const defaultAlt = garmentType ? `${title} (${garmentType})` : title
-    const image = bannerImage(`custom-${row.id}`, row.image_alt?.trim() || defaultAlt, row, resolveSrc, "front")
-    if (!image) {
-      skipped.push(`custom design "${title || row.id}" has no main image`)
-      continue
-    }
-    const detailImage = bannerImage(
+    const primaryImage = bannerImage(`custom-${row.id}`, row.image_alt?.trim() || defaultAlt, row, resolveSrc, "front")
+    const legacyDetailImage = bannerImage(
       `custom-${row.id}-detail`,
       row.detail_image_alt?.trim() || `${defaultAlt}, print close-up`,
       {
@@ -338,13 +344,65 @@ export function buildCatalogue(
       resolveSrc,
       "detail"
     )
+
+    const gallery: CatalogueCustomDesignMedia[] = []
+    if (primaryImage) {
+      gallery.push({
+        id: `custom-${row.id}-primary`,
+        image: primaryImage,
+        productLabel: baseLabels[0] || garmentType || "Studio",
+        tags: [],
+      })
+    }
+    if (legacyDetailImage) {
+      gallery.push({
+        id: `custom-${row.id}-detail`,
+        image: legacyDetailImage,
+        productLabel: baseLabels[1] || "Raw print",
+        tags: [],
+      })
+    }
+
+    for (const extra of extraCustomImages.get(row.id) ?? []) {
+      const built = bannerImage(
+        `custom-img-${extra.id}`,
+        extra.alt?.trim() || (extra.product_label ? `${title} (${extra.product_label})` : defaultAlt),
+        {
+          image_path: extra.path,
+          image_widths: extra.widths,
+          image_width: extra.width,
+          image_height: extra.height,
+        },
+        resolveSrc,
+        "front"
+      )
+      if (!built) continue
+      gallery.push({
+        id: extra.id,
+        image: built,
+        productLabel: (extra.product_label ?? "").trim(),
+        tags: normalizeCustomTags(extra.tags),
+      })
+    }
+
+    if (gallery.length === 0) {
+      skipped.push(`custom design "${title || row.id}" has no images`)
+      continue
+    }
+
+    const garmentTypes = collectDesignProductLabels(garmentType, gallery)
+    const combinedTags = normalizeCustomTags([...(row.tags ?? []), ...gallery.flatMap((g) => g.tags)])
+
     customDesigns.push({
       id: row.id,
       title,
-      garmentType,
+      garmentType: garmentTypes.join(" · ") || garmentType,
+      garmentTypes,
       isFeatured: Boolean(row.is_featured),
-      image,
-      detailImage,
+      tags: combinedTags,
+      image: gallery[0].image,
+      detailImage: gallery[1]?.image ?? null,
+      gallery,
       updatedAt: row.updated_at,
     })
   }
@@ -402,12 +460,17 @@ export function usedImageObjects(raw: RawCatalogue, catalogue: Catalogue): { pat
     ...raw.categories.filter((c) => categoryIds.has(c.id)),
     ...(raw.collections ?? []).filter((c) => collectionIds.has(c.id)),
   ]
-  const customImages = (raw.customDesigns ?? [])
-    .filter((d) => customDesignIds.has(d.id))
-    .flatMap((d) => [
-      ...(d.image_path && d.image_widths?.length ? [{ path: d.image_path, widths: d.image_widths }] : []),
-      ...(d.detail_image_path && d.detail_image_widths?.length ? [{ path: d.detail_image_path, widths: d.detail_image_widths }] : []),
-    ])
+  const customImages = [
+    ...(raw.customDesigns ?? [])
+      .filter((d) => customDesignIds.has(d.id))
+      .flatMap((d) => [
+        ...(d.image_path && d.image_widths?.length ? [{ path: d.image_path, widths: d.image_widths }] : []),
+        ...(d.detail_image_path && d.detail_image_widths?.length ? [{ path: d.detail_image_path, widths: d.detail_image_widths }] : []),
+      ]),
+    ...(raw.customDesignImages ?? [])
+      .filter((img) => customDesignIds.has(img.custom_design_id) && img.path && img.widths?.length)
+      .map((img) => ({ path: img.path, widths: img.widths })),
+  ]
   return [
     ...raw.images.filter((img) => imageIds.has(img.id)).map((img) => ({ path: img.path, widths: img.widths })),
     ...banners.map((b) => ({ path: b.image_path as string, widths: b.image_widths ?? [] })),

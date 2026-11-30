@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { Link } from "next-view-transitions"
-import type { CatalogueCustomDesign, CatalogueImage } from "@dtc/catalogue-core"
+import type { CatalogueCustomDesign, CatalogueCustomDesignMedia, CatalogueImage } from "@dtc/catalogue-core"
 import { CustomGalleryShowcase } from "@/components/custom/custom-gallery-showcase"
 import { CustomHeroSlider, type HeroSlide } from "@/components/custom/custom-hero-slider"
 import { MissingWhatsappFallback, WhatsAppChatLink } from "@/components/custom/whatsapp-chat-link"
@@ -24,14 +24,24 @@ function buildHeroSlides(designs: CatalogueCustomDesign[], fallbackGarment: Cata
   if (designs.length > 0) {
     const featured = designs.find((d) => d.isFeatured)
     const ordered = featured ? [featured, ...designs.filter((d) => d.id !== featured.id)] : designs
-    return ordered.map((d, i) => ({
-      id: d.id,
-      title: d.title,
-      garmentType: d.garmentType,
-      isCustomPiece: true,
-      image: d.image,
-      backdropColor: pickBackdropTone(`${d.title} ${d.garmentType}`, i),
-    }))
+    return ordered.map((d, i) => {
+      const media: CatalogueCustomDesignMedia[] =
+        d.gallery && d.gallery.length > 0
+          ? d.gallery
+          : [
+              { id: `${d.id}-0`, image: d.image, productLabel: d.garmentType || "Studio", tags: [] },
+              ...(d.detailImage ? [{ id: `${d.id}-1`, image: d.detailImage, productLabel: "Raw print", tags: [] }] : []),
+            ]
+      return {
+        id: d.id,
+        title: d.title,
+        garmentType: d.garmentType,
+        tags: d.tags ?? [],
+        isCustomPiece: true,
+        media,
+        backdropColor: pickBackdropTone(`${d.title} ${d.garmentType}`, i),
+      }
+    })
   }
   if (fallbackGarment) {
     return [
@@ -39,8 +49,9 @@ function buildHeroSlides(designs: CatalogueCustomDesign[], fallbackGarment: Cata
         id: "base-silhouette",
         title: "AFK THEORY base garment silhouette",
         garmentType: "Heavyweight blank",
+        tags: [],
         isCustomPiece: false,
-        image: fallbackGarment,
+        media: [{ id: "base-0", image: fallbackGarment, productLabel: "Studio", tags: [] }],
         backdropColor: "#20241F",
       },
     ]

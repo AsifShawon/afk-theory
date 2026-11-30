@@ -10,6 +10,7 @@ import {
   type CategoryMenuProductRow,
   type CategoryRow,
   type CollectionRow,
+  type CustomDesignImageRow,
   type CustomDesignRow,
   type HomeSection,
   type ProductCollectionRow,
@@ -21,9 +22,9 @@ import {
   type SiteSettings,
   type SiteSettingsRow,
 } from "@dtc/catalogue-core"
+import { customDesignsReady, customDesignImagesReady, customDesignTagsReady, storeStructureReady } from "./store-structure"
 import { publicImageUrl } from "./supabase"
 import { getAdmin } from "./supabase-server"
-import { storeStructureReady } from "./store-structure"
 
 export interface AdminImage extends ProductImageRow {
   thumbUrl: string
@@ -329,25 +330,61 @@ export async function loadSettings(): Promise<{ settings: SiteSettings; row: Sit
   return { settings: settingsFromRow(row), row }
 }
 
+export interface CustomDesignGalleryImage extends CustomDesignImageRow {
+  thumbUrl: string
+}
+
 export interface CustomDesignsState {
-  designs: (CustomDesignRow & { imageUrl: string | null; detailImageUrl: string | null })[]
+  designs: (CustomDesignRow & {
+    imageUrl: string | null
+    detailImageUrl: string | null
+    galleryImages: CustomDesignGalleryImage[]
+  })[]
   migrationMissing: boolean
+  tagsMigrationMissing: boolean
+  imagesMigrationMissing: boolean
 }
 
 export async function loadCustomDesignsState(): Promise<CustomDesignsState> {
   const { client } = getAdmin()
-  const result = await client.from(TABLES.customDesigns).select("*").order("sort_order")
+  const [result, hasCustomTable, hasTags, hasImages] = await Promise.all([
+    client.from(TABLES.customDesigns).select("*").order("sort_order"),
+    customDesignsReady(client),
+    customDesignTagsReady(client),
+    customDesignImagesReady(client),
+  ])
   if (result.error) {
-    if (isMissingTable(result.error)) return { designs: [], migrationMissing: true }
+    if (isMissingTable(result.error) || !hasCustomTable) {
+      return { designs: [], migrationMissing: true, tagsMigrationMissing: false, imagesMigrationMissing: false }
+    }
     throw new Error(result.error.message)
+  }
+  const galleryByDesign = new Map<string, CustomDesignGalleryImage[]>()
+  if (hasImages) {
+    const imgResult = await client.from(TABLES.customDesignImages).select("*").order("sort_order")
+    if (!imgResult.error && Array.isArray(imgResult.data)) {
+      for (const img of imgResult.data as CustomDesignImageRow[]) {
+        const list = galleryByDesign.get(img.custom_design_id) ?? []
+        list.push({
+          ...img,
+          tags: Array.isArray(img.tags) ? img.tags : [],
+          thumbUrl: bannerUrl({ image_path: img.path, image_widths: img.widths }) ?? "",
+        })
+        galleryByDesign.set(img.custom_design_id, list)
+      }
+    }
   }
   return {
     designs: (result.data as CustomDesignRow[]).map((d) => ({
       ...d,
+      tags: Array.isArray(d.tags) ? d.tags : [],
       imageUrl: bannerUrl(d),
       detailImageUrl: bannerUrl({ image_path: d.detail_image_path, image_widths: d.detail_image_widths }),
+      galleryImages: galleryByDesign.get(d.id) ?? [],
     })),
     migrationMissing: false,
+    tagsMigrationMissing: !hasTags,
+    imagesMigrationMissing: !hasImages,
   }
 }
 

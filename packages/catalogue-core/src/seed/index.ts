@@ -233,6 +233,7 @@ export function seedToRawCatalogue(): RawCatalogue {
     designs: [],
     pages: [],
     customDesigns: [],
+    customDesignImages: [],
     sizeGuides: [],
     settings: {
       id: 1,

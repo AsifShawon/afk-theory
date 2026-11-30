@@ -3,11 +3,12 @@ import { buildCatalogue, usedImageObjects } from "../build"
 import { buildCategoryTree, categoryAndDescendantIds, flattenTree, resolveParents } from "../category-tree"
 import { applyListing, filterProducts, listingFacets, sortProducts, type ListingProduct } from "../listing"
 import { newestFirst, pickMenuProducts, type MenuCandidate } from "../menu"
-import { homeSectionsInputSchema, customDesignInputSchema, productInputSchema } from "../schema"
+import { collectCustomDesignTags, formatCustomTag, normalizeCustomTag, normalizeCustomTags } from "../custom-tags"
+import { customDesignImageUpdateSchema, homeSectionsInputSchema, customDesignInputSchema, productInputSchema } from "../schema"
 import { editDistance, matchWord, scoreSearchEntry, searchCatalogue } from "../search"
 import { seedToRawCatalogue } from "../seed"
 import { normalizeHomeSections } from "../store-defaults"
-import type { CategoryRow, CustomDesignRow, ProductRow, RawCatalogue, SearchIndexEntry } from "../types"
+import type { CategoryRow, CustomDesignImageRow, CustomDesignRow, ProductRow, RawCatalogue, SearchIndexEntry } from "../types"
 
 let passed = 0
 function test(name: string, fn: () => void) {
@@ -220,7 +221,8 @@ test("normalizes homepage sections and appends new ones", () => {
     { id: "faq", enabled: false },
     { id: "lookbook", enabled: true },
   ])
-  assert.equal(sections.length, 9)
+  assert.equal(sections.length, 10)
+  assert.ok(sections.some((s) => s.id === "custom-gallery" && s.enabled))
   assert.ok(sections.slice(2).every((s) => s.enabled))
   assert.equal(normalizeHomeSections(null)[0].id, "categories")
   assert.equal(homeSectionsInputSchema.safeParse([{ id: "faq", enabled: true }, { id: "faq", enabled: false }]).success, false)
@@ -436,7 +438,7 @@ test("the seed catalogue still builds with the new tables empty", () => {
   assert.equal(catalogue.products.length, 1)
   assert.equal(catalogue.collections.length, 0)
   assert.equal(catalogue.menu.length, 1)
-  assert.equal(catalogue.homeSections.length, 9)
+  assert.equal(catalogue.homeSections.length, 10)
   assert.equal(catalogue.pages.length, 0)
   assert.equal(catalogue.customDesigns.length, 0)
 })
@@ -450,6 +452,7 @@ test("customDesigns filters drafts and missing photos, keeps order and detail im
       garment_type: "Tee",
       status: "draft",
       is_featured: false,
+      tags: ["doomsday-special"],
       sort_order: 0,
       image_path: "custom-designs/draft/main",
       image_widths: [640],
@@ -490,6 +493,7 @@ test("customDesigns filters drafts and missing photos, keeps order and detail im
       garment_type: "Drop-shoulder tee",
       status: "published",
       is_featured: true,
+      tags: ["@Doomsday Special", "1-of-1", "doomsday-special"],
       sort_order: 2,
       image_path: "custom-designs/lantern/main",
       image_widths: [640, 1080],
@@ -506,33 +510,80 @@ test("customDesigns filters drafts and missing photos, keeps order and detail im
     },
   ]
 
-  const { catalogue, skipped } = buildCatalogue({ ...raw, customDesigns }, (img, w) => `/media/${img.path}-${w}.webp`, "fixture")
+  const customDesignImages: CustomDesignImageRow[] = [
+    {
+      id: uuid(970),
+      custom_design_id: uuid(962),
+      path: "custom-designs/lantern/hoodie-view",
+      widths: [640, 1080],
+      width: 1080,
+      height: 1350,
+      alt: "Cyclops Optic Blast on Heavyweight Hoodie",
+      product_label: "Hoodie",
+      tags: ["oversized", "black"],
+      sort_order: 0,
+      created_at: "2026-11-30T00:00:00Z",
+    },
+  ]
+
+  const { catalogue, skipped } = buildCatalogue(
+    { ...raw, customDesigns, customDesignImages },
+    (img, w) => `/media/${img.path}-${w}.webp`,
+    "fixture"
+  )
   assert.equal(catalogue.customDesigns.length, 1)
   assert.ok(skipped.some((s) => s.includes("No photo published")))
   const built = catalogue.customDesigns[0]
   assert.equal(built.title, "Lantern Back Print")
-  assert.equal(built.garmentType, "Drop-shoulder tee")
+  assert.equal(built.garmentType, "Drop-shoulder tee · Hoodie")
+  assert.deepEqual(built.garmentTypes, ["Drop-shoulder tee", "Hoodie"])
   assert.equal(built.isFeatured, true)
+  assert.deepEqual(built.tags, ["doomsday-special", "1-of-1", "oversized", "black"])
+  assert.equal(built.gallery.length, 3)
+  assert.equal(built.gallery[2].productLabel, "Hoodie")
   assert.equal(built.image.alt, "Back of charcoal drop-shoulder tee with lantern print")
   assert.equal(built.image.sources[0].src, "/media/custom-designs/lantern/main-640.webp")
   assert.equal(built.detailImage?.sources[0].src, "/media/custom-designs/lantern/detail-640.webp")
+  assert.deepEqual(collectCustomDesignTags(catalogue.customDesigns), [
+    { tag: "1-of-1", label: "@1-of-1", count: 1 },
+    { tag: "black", label: "@black", count: 1 },
+    { tag: "doomsday-special", label: "@doomsday-special", count: 1 },
+    { tag: "oversized", label: "@oversized", count: 1 },
+  ])
+  assert.equal(normalizeCustomTag("@Doomsday Special!"), "doomsday-special")
+  assert.equal(formatCustomTag("Doomsday Special"), "@doomsday-special")
+  assert.deepEqual(normalizeCustomTags(["@doomsday-special", "doomsday special", "JDM"]), ["doomsday-special", "jdm"])
 
-  const mediaPaths = usedImageObjects({ ...raw, customDesigns }, catalogue).map((m) => m.path)
+  const mediaPaths = usedImageObjects({ ...raw, customDesigns, customDesignImages }, catalogue).map((m) => m.path)
   assert.ok(mediaPaths.includes("custom-designs/lantern/main"))
   assert.ok(mediaPaths.includes("custom-designs/lantern/detail"))
+  assert.ok(mediaPaths.includes("custom-designs/lantern/hoodie-view"))
   assert.ok(!mediaPaths.includes("custom-designs/draft/main"))
 
-  assert.equal(
-    customDesignInputSchema.safeParse({
-      title: "Custom hoodie",
-      garmentType: "Heavyweight hoodie",
-      status: "draft",
-      isFeatured: false,
-      imageAlt: "",
-      detailImageAlt: "",
-    }).success,
-    true
-  )
+  const imgMetaOk = customDesignImageUpdateSchema.safeParse({
+    id: uuid(970),
+    alt: "Hoodie mockup",
+    productLabel: "Hoodie",
+    tags: ["@Doomsday Special", "Black"],
+  })
+  assert.equal(imgMetaOk.success, true)
+  if (imgMetaOk.success) {
+    assert.deepEqual(imgMetaOk.data.tags, ["doomsday-special", "black"])
+  }
+
+  const parsedCustom = customDesignInputSchema.safeParse({
+    title: "Custom hoodie",
+    garmentType: "Heavyweight hoodie",
+    status: "draft",
+    isFeatured: false,
+    tags: ["@Doomsday Special", "1 of 1"],
+    imageAlt: "",
+    detailImageAlt: "",
+  })
+  assert.equal(parsedCustom.success, true)
+  if (parsedCustom.success) {
+    assert.deepEqual(parsedCustom.data.tags, ["doomsday-special", "1-of-1"])
+  }
   assert.equal(
     customDesignInputSchema.safeParse({
       title: "",

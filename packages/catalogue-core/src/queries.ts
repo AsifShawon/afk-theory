@@ -3,6 +3,7 @@ import type {
   CategoryMenuProductRow,
   CategoryRow,
   CollectionRow,
+  CustomDesignImageRow,
   CustomDesignRow,
   ProductCollectionRow,
   ProductColorRow,
@@ -28,11 +29,14 @@ export const TABLES = {
   designs: "product_designs",
   pages: "site_pages",
   customDesigns: "custom_designs",
+  customDesignImages: "custom_design_images",
 } as const
 
 /** Migration that adds collections, designs, menu picks, pages and homepage sections. */
 export const STORE_STRUCTURE_MIGRATION = "20261122000000_store_structure.sql"
 export const CUSTOM_DESIGNS_MIGRATION = "20261128000000_custom_designs.sql"
+export const CUSTOM_DESIGN_TAGS_MIGRATION = "20261130000000_custom_design_tags.sql"
+export const CUSTOM_DESIGN_IMAGES_MIGRATION = "20261201000000_custom_design_images.sql"
 
 type QueryResult = { data: unknown; error: { message: string; code?: string } | null }
 
@@ -64,7 +68,7 @@ export async function fetchRawCatalogue(
     customDesignQuery = customDesignQuery.eq("status", "published")
   }
 
-  const [categories, products, colors, images, settings, sizeGuides, collections, productCollections, menuProducts, designs, pages, customDesigns] =
+  const [categories, products, colors, images, settings, sizeGuides, collections, productCollections, menuProducts, designs, pages, customDesigns, customDesignImages] =
     await Promise.all([
       client.from(TABLES.categories).select("*"),
       productQuery,
@@ -78,6 +82,7 @@ export async function fetchRawCatalogue(
       client.from(TABLES.designs).select("*"),
       client.from(TABLES.pages).select("*"),
       customDesignQuery,
+      client.from(TABLES.customDesignImages).select("*").order("sort_order"),
     ])
 
   const productRows = unwrap<ProductRow[]>(products, "products")
@@ -124,6 +129,14 @@ export async function fetchRawCatalogue(
   raw.customDesigns = optional<CustomDesignRow>(customDesigns, TABLES.customDesigns)
   if (missing.length > 0) {
     console.warn(`[catalogue] ${missing.join(", ")} not found. Run migration ${CUSTOM_DESIGNS_MIGRATION}. Building without them.`)
+    missing.length = 0
+  }
+  const customDesignIds = new Set(raw.customDesigns.map((d) => d.id))
+  raw.customDesignImages = optional<CustomDesignImageRow>(customDesignImages, TABLES.customDesignImages).filter((img) =>
+    customDesignIds.has(img.custom_design_id)
+  )
+  if (missing.length > 0) {
+    console.warn(`[catalogue] ${missing.join(", ")} not found. Run migration ${CUSTOM_DESIGN_IMAGES_MIGRATION}. Building without multi-image gallery rows.`)
   }
   return raw
 }

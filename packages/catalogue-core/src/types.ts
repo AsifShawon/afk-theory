@@ -25,6 +25,7 @@ export const HOME_SECTION_IDS = [
   "categories",
   "new-arrivals",
   "bestsellers",
+  "custom-gallery",
   "shop-teaser",
   "collection-spotlight",
   "lookbook",
@@ -168,8 +169,25 @@ export interface CustomDesignRow {
   detail_image_width: number | null
   detail_image_height: number | null
   detail_image_alt: string
+  /** Optional @handle-style drop/style tags added in migration 20261130000000. */
+  tags?: string[]
   created_at: string
   updated_at: string
+}
+
+/** Additional gallery photo for a custom design (migration 20261201000000). */
+export interface CustomDesignImageRow {
+  id: string
+  custom_design_id: string
+  path: string
+  widths: number[]
+  width: number
+  height: number
+  alt: string
+  product_label: string
+  tags: string[]
+  sort_order: number
+  created_at: string
 }
 
 export interface ProductRow {
@@ -267,6 +285,7 @@ export interface RawCatalogue {
   designs: ProductDesignRow[]
   pages: SitePageRow[]
   customDesigns?: CustomDesignRow[]
+  customDesignImages?: CustomDesignImageRow[]
 }
 
 /* ---------------------------- render-ready model ---------------------------- */
@@ -367,15 +386,28 @@ export interface CataloguePage {
   updatedAt: string
 }
 
+export interface CatalogueCustomDesignMedia {
+  id: string
+  image: CatalogueImage
+  productLabel: string
+  tags: string[]
+}
+
 export interface CatalogueCustomDesign {
   id: string
   title: string
   garmentType: string
+  /** Distinct product silhouettes attached to this design (e.g. ["Drop-shoulder tee", "Hoodie"]). */
+  garmentTypes: string[]
   isFeatured: boolean
-  /** Full garment view. */
+  /** Normalized lowercase tags (union of design-level and image-level tags). */
+  tags: string[]
+  /** Primary garment view (first gallery photo). */
   image: CatalogueImage
-  /** Optional back view or print close-up. */
+  /** Secondary view (second gallery photo), when present. */
   detailImage: CatalogueImage | null
+  /** Full ordered set of product mockups and raw print views. */
+  gallery: CatalogueCustomDesignMedia[]
   updatedAt: string
 }
 

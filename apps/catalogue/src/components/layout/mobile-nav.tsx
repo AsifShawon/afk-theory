@@ -134,8 +134,11 @@ export function MobileNav({ nav, settings }: { nav: NavData; settings: SiteSetti
               </li>
             )}
             <li>
-              <Link href="/custom-design/" onClick={close} className={clsx(row, "display text-2xl")}>
-                Custom designs
+              <Link href="/custom-design/" onClick={close} className={clsx(row, "display text-2xl font-bold text-brand-accent")}>
+                <span>Custom designs</span>
+                <span className="font-hud border border-brand-accent/45 bg-brand-accent/10 px-2 py-0.5 text-[9px] text-brand-accent">
+                  Custom lab
+                </span>
               </Link>
             </li>
             <li>

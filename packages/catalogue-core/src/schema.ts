@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { normalizeCustomTags } from "./custom-tags"
 import { HOME_SECTION_IDS, IMAGE_ROLES, PRODUCT_BADGE_SETTINGS, PRODUCT_STATUSES, SITE_PAGE_SLUGS } from "./types"
 import { MENU_PRODUCT_LIMIT } from "./menu"
 import { SLUG_PATTERN } from "./format"
@@ -160,14 +161,34 @@ export type SitePageInput = z.infer<typeof sitePageInputSchema>
 
 export const customDesignInputSchema = z.object({
   title: shortText(120).min(1, "Title is required"),
-  garmentType: shortText(80).min(1, "Garment type is required"),
+  garmentType: shortText(120).min(1, "Select or type at least one garment type"),
   status: z.enum(PRODUCT_STATUSES),
   isFeatured: z.boolean(),
+  tags: z
+    .array(z.string().max(48))
+    .max(16)
+    .optional()
+    .default([])
+    .transform((list) => normalizeCustomTags(list)),
   imageAlt: shortText(200, "Keep the main photo alt text under 200 characters"),
   detailImageAlt: shortText(200, "Keep the detail photo alt text under 200 characters"),
 })
 
 export type CustomDesignInput = z.infer<typeof customDesignInputSchema>
+
+export const customDesignImageUpdateSchema = z.object({
+  id: z.string().uuid(),
+  alt: shortText(200, "Keep the photo alt text under 200 characters"),
+  productLabel: shortText(60, "Keep the product/view label under 60 characters"),
+  tags: z
+    .array(z.string().max(48))
+    .max(16)
+    .optional()
+    .default([])
+    .transform((list) => normalizeCustomTags(list)),
+})
+
+export type CustomDesignImageUpdate = z.infer<typeof customDesignImageUpdateSchema>
 
 export const homeSectionsInputSchema = z
   .array(z.object({ id: z.enum(HOME_SECTION_IDS), enabled: z.boolean() }))
