@@ -4,17 +4,24 @@ import { CHECKOUT_ENABLED } from "@/lib/checkout"
 
 /**
  * Four short reasons to order, built from the site settings: payment,
- * delivery fee and time, ordering by chat, and where it is made.
+ * delivery fee and print-to-order timing, ordering by chat, and where it is made.
  */
 export function TrustStrip({ settings }: { settings: SiteSettings }) {
   const zones = [...settings.deliveryZones].sort((a, b) => a.feeBdt - b.feeBdt)
   const cheapest = zones[0]
+  const outer = zones[zones.length - 1]
+  const timelineSummary =
+    cheapest && outer && outer.name !== cheapest.name && outer.eta && cheapest.eta
+      ? `${cheapest.name}: ${cheapest.eta} · ${outer.name}: ${outer.eta}.`
+      : cheapest?.eta
+        ? `${cheapest.name} in ${cheapest.eta}.`
+        : "Across Bangladesh."
 
   const items = [
     { title: "Cash on delivery", body: "Pay the courier when your parcel arrives.", icon: <span className="display text-2xl leading-none">৳</span> },
     cheapest && {
       title: `Delivery from ${formatBdt(cheapest.feeBdt)}`,
-      body: `${cheapest.name}${cheapest.eta ? ` in ${cheapest.eta}` : ""}. All of Bangladesh.`,
+      body: `${timelineSummary} Printed to order before dispatch.`,
       icon: <span className="font-hud text-sm">BD</span>,
     },
     {
@@ -27,7 +34,7 @@ export function TrustStrip({ settings }: { settings: SiteSettings }) {
         </span>
       ),
     },
-    { title: "Made in Bangladesh", body: "Designed and made here, offline by choice.", icon: <PauseMark size={20} /> },
+    { title: "Made in Bangladesh", body: "Designed and printed locally, offline by choice.", icon: <PauseMark size={20} /> },
   ].filter(Boolean) as { title: string; body: string; icon: React.ReactNode }[]
 
   return (

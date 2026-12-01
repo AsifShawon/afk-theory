@@ -209,7 +209,7 @@ export function customerOrderEmail(data: OrderEmailData, shop: ShopContact): Ren
     para(
       [
         `1. We call you on <strong>${escapeHtml(customer.phone)}</strong> to confirm the order.`,
-        `2. The courier delivers to ${escapeHtml(customer.district)}, usually in ${escapeHtml(order.delivery.eta || "a few days")}.`,
+        `2. We print, quality-check, and ship to ${escapeHtml(customer.district)}, usually arriving in ${escapeHtml(order.delivery.eta || "3-7 days")}.`,
         `3. You pay <strong>${formatBdtPlain(order.totalBdt)}</strong> in cash when the parcel arrives.`,
       ].join("<br>")
     ),
@@ -229,7 +229,7 @@ export function customerOrderEmail(data: OrderEmailData, shop: ShopContact): Ren
     "",
     "What happens next:",
     `1. We call you on ${customer.phone} to confirm the order.`,
-    `2. The courier delivers to ${customer.district}, usually in ${order.delivery.eta || "a few days"}.`,
+    `2. We print, quality-check, and ship to ${customer.district}, usually arriving in ${order.delivery.eta || "3-7 days"}.`,
     `3. You pay ${formatBdtPlain(order.totalBdt)} in cash when the parcel arrives.`,
     "",
     "Your order:",

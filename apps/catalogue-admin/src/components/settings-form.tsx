@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
-import type { DeliveryZone, FaqItem, SiteSettings } from "@dtc/catalogue-core"
+import { DEFAULT_DELIVERY_ZONES, type DeliveryZone, type FaqItem, type SiteSettings } from "@dtc/catalogue-core"
 import { saveSettings } from "@/app/actions/settings"
 import { Button, Card, Field, Notice, TextArea, TextInput } from "./ui"
 
@@ -71,11 +71,24 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
       <Card
         title="Delivery zones"
         actions={
-          <Button type="button" variant="secondary" onClick={() => set("deliveryZones", [...s.deliveryZones, { name: "", area: "", feeBdt: 0, eta: "" }])}>
-            Add zone
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => set("deliveryZones", DEFAULT_DELIVERY_ZONES.map((z) => ({ ...z })))}
+            >
+              Use 3–4d Dhaka / 5–7d BD
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => set("deliveryZones", [...s.deliveryZones, { name: "", area: "", feeBdt: 0, eta: "" }])}>
+              Add zone
+            </Button>
+          </div>
         }
       >
+        <p className="mb-3 text-xs text-brand-muted">
+          Printed apparel usually takes 3–4 days inside Dhaka and 5–7 days across Bangladesh. Remember to also keep your Delivery and Terms pages in
+          sync.
+        </p>
         <div className="space-y-3">
           {s.deliveryZones.map((zone, i) => (
             <div key={i} className="grid items-end gap-3 md:grid-cols-[1fr_2fr_100px_120px_auto]">

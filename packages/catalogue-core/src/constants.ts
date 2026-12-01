@@ -13,19 +13,19 @@ export const DEFAULT_DELIVERY_ZONES: DeliveryZone[] = [
     name: "Inside Dhaka",
     area: "Dhaka City Corporation",
     feeBdt: 60,
-    eta: "24-48 hours",
+    eta: "3-4 days",
   },
   {
     name: "Dhaka Suburbs",
     area: "Gazipur, Narayanganj, Savar, Keraniganj, Tongi, Ashulia",
     feeBdt: 100,
-    eta: "2-3 days",
+    eta: "4-6 days",
   },
   {
     name: "Outside Dhaka",
     area: "All other districts",
     feeBdt: 130,
-    eta: "3-5 days",
+    eta: "5-7 days",
   },
 ]
 

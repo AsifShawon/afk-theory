@@ -165,7 +165,10 @@ const customer = (over: Partial<CheckoutCustomer> = {}): CheckoutCustomer => ({
   })
 
   await test("falls back to the standard courier rate when Settings has no matching zone", () => {
+    assert.equal(quoteDelivery("Dhaka", "Dhanmondi", DEFAULT_DELIVERY_ZONES)?.eta, "3-4 days")
+    assert.equal(quoteDelivery("Khulna", "Sonadanga", DEFAULT_DELIVERY_ZONES)?.eta, "5-7 days")
     assert.equal(quoteDelivery("Khulna", "Sonadanga", [])?.feeBdt, 130)
+    assert.equal(quoteDelivery("Khulna", "Sonadanga", [])?.eta, "5-7 days")
     assert.equal(quoteDelivery("Atlantis", "Nowhere", DEFAULT_DELIVERY_ZONES), null)
   })
 

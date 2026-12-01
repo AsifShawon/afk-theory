@@ -69,7 +69,12 @@ export function HowToOrder({ settings }: { settings: SiteSettings }) {
 
         {settings.deliveryZones.length > 0 && (
           <Reveal className="mt-20">
-            <h3 className="font-hud text-[11px] text-brand-olive">Delivery charges</h3>
+            <div className="flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between">
+              <h3 className="font-hud text-[11px] text-brand-olive">Delivery timeline &amp; charges</h3>
+              <p className="text-xs text-brand-olive">
+                Printed &amp; heat-cured fresh to order before dispatch — please allow full delivery window after confirmation.
+              </p>
+            </div>
             <table className="mt-4 w-full border-collapse text-left">
               <thead className="sr-only">
                 <tr>
@@ -82,11 +87,12 @@ export function HowToOrder({ settings }: { settings: SiteSettings }) {
               <tbody>
                 {settings.deliveryZones.map((zone) => (
                   <tr key={zone.name} className="border-t border-brand-graphite/15 align-top">
-                    <th scope="row" className="display py-5 pr-4 text-xl md:text-2xl">
-                      {zone.name}
+                    <th scope="row" className="py-5 pr-4 text-left">
+                      <span className="display block text-xl md:text-2xl">{zone.name}</span>
+                      {zone.area && <span className="mt-1 block text-xs font-normal text-brand-olive md:hidden">{zone.area}</span>}
                     </th>
                     <td className="hidden py-5 pr-4 text-sm text-brand-olive md:table-cell">{zone.area}</td>
-                    <td className="font-hud py-5 pr-4 text-[11px] text-brand-olive">{zone.eta}</td>
+                    <td className="font-hud py-5 pr-4 text-[11px] text-brand-graphite">{zone.eta}</td>
                     <td className="font-hud py-5 text-right text-base tracking-normal">{formatBdt(zone.feeBdt)}</td>
                   </tr>
                 ))}

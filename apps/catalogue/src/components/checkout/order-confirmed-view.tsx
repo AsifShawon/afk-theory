@@ -69,9 +69,9 @@ export function OrderConfirmedView({ whatsappNumber }: { whatsappNumber: string 
           <Step n={1} title="We call to confirm">
             We call <strong>{order.customer.phone}</strong> soon to confirm your order. Please pick up.
           </Step>
-          <Step n={2} title="We ship it">
-            The courier delivers to {order.customer.district}
-            {delivery.eta ? `, usually in ${delivery.eta}` : ""}.
+          <Step n={2} title="We print &amp; ship it">
+            Each piece is freshly printed to order, then couriered to {order.customer.district}
+            {delivery.eta ? `, usually arriving in ${delivery.eta}` : ""}.
           </Step>
           <Step n={3} title="Pay on delivery">
             Pay <strong>{formatBdt(order.order.totalBdt)}</strong> in cash when the parcel arrives.

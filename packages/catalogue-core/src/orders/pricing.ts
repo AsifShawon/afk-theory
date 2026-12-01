@@ -40,6 +40,12 @@ const ZONE_NAME_PATTERNS: Record<ShippingZone, RegExp> = {
   outside_dhaka: /outside\s*dhaka|all\s*(other|bangladesh)|nationwide/i,
 }
 
+const DEFAULT_PRINT_TO_ORDER_ETA: Record<ShippingZone, string> = {
+  inside_dhaka: "3-4 days",
+  dhaka_suburban: "4-6 days",
+  outside_dhaka: "5-7 days",
+}
+
 /**
  * Delivery fee for an address. The zone comes from the district (and, inside
  * Dhaka district, suburb names in the address); the fee from the matching
@@ -55,7 +61,7 @@ export function quoteDelivery(district: string, address: string, zones: Delivery
     return { zone, label: configured.name, feeBdt: configured.feeBdt, eta: configured.eta }
   }
   const fallback = BANGLADESH_SHIPPING_RATES[zone]
-  return { zone, label: fallback.name, feeBdt: fallback.rateBdt, eta: fallback.estimatedDays }
+  return { zone, label: fallback.name, feeBdt: fallback.rateBdt, eta: DEFAULT_PRINT_TO_ORDER_ETA[zone] }
 }
 
 export interface PricedLine {

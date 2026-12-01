@@ -501,9 +501,14 @@ function Totals({ subtotal, quote }: { subtotal: number; quote: ReturnType<typeo
         <dd className="font-hud tracking-normal">{formatBdt(subtotal)}</dd>
       </div>
       <div className="flex justify-between gap-4">
-        <dt className="text-brand-bone/60">Delivery{quote ? ` (${quote.label})` : ""}</dt>
+        <dt className="text-brand-bone/60">Delivery{quote ? ` (${quote.label}${quote.eta ? ` · ${quote.eta}` : ""})` : ""}</dt>
         <dd className="font-hud tracking-normal">{quote ? formatBdt(quote.feeBdt) : "Choose district"}</dd>
       </div>
+      {quote?.eta && (
+        <p className="text-xs text-brand-bone/50">
+          Printed to order — estimated arrival in {quote.eta} after phone confirmation.
+        </p>
+      )}
       <div className="flex items-baseline justify-between border-t border-white/10 pt-3">
         <dt className="font-semibold">Total to pay on delivery</dt>
         <dd className="display text-3xl tracking-normal">{formatBdt(subtotal + (quote?.feeBdt ?? 0))}</dd>

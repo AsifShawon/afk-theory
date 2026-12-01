@@ -373,21 +373,24 @@ export function ProductView({ product, settings }: { product: CatalogueProduct; 
             )}
             <Accordion title="Delivery and payment">
               {settings.deliveryZones.length > 0 && (
-                <ul className="space-y-1.5 text-sm">
+                <ul className="divide-y divide-white/10 text-sm">
                   {settings.deliveryZones.map((zone) => (
-                    <li key={zone.name} className="flex justify-between gap-4">
-                      <span>
-                        {zone.name} <span className="text-brand-bone/50">· {zone.eta}</span>
-                      </span>
-                      <span className="font-hud tracking-normal">{formatBdt(zone.feeBdt)}</span>
+                    <li key={zone.name} className="flex items-baseline justify-between gap-4 py-2 first:pt-0 last:pb-0">
+                      <div>
+                        <span>
+                          {zone.name} <span className="text-brand-accent">· {zone.eta}</span>
+                        </span>
+                        {zone.area && <p className="text-xs text-brand-bone/50">{zone.area}</p>}
+                      </div>
+                      <span className="font-hud shrink-0 tracking-normal">{formatBdt(zone.feeBdt)}</span>
                     </li>
                   ))}
                 </ul>
               )}
-              <p className="mt-3 text-sm text-brand-bone/75">
-                Cash on delivery. Questions about sizes or exchanges?{" "}
-                <Link href="/#faq" className="text-brand-accent underline underline-offset-4">
-                  Read the FAQ
+              <p className="mt-3 text-xs leading-relaxed text-brand-bone/65">
+                Freshly printed to order before courier dispatch. Cash on delivery across Bangladesh.{" "}
+                <Link href="/delivery-returns/" className="text-brand-accent underline underline-offset-4">
+                  Delivery &amp; exchange policy
                 </Link>
                 .
               </p>
