@@ -5,9 +5,6 @@ import { useMemo, useState } from "react"
 import { clsx } from "clsx"
 import {
   collectCustomDesignTags,
-  CUSTOM_HOODIE_CONFIG,
-  CUSTOM_TEE_CONFIG,
-  formatBdt,
   formatCustomTag,
   type CatalogueCustomDesign,
   type SiteSettings,
@@ -18,7 +15,6 @@ import { ArrowIcon, WhatsAppIcon } from "@/components/ui/icons"
 import { Picture } from "@/components/ui/picture"
 import {
   collectGarmentFacets,
-  customCalculatorsForDesign,
   designProductLabels,
   filterCustomDesigns,
   resolveDesignMedia,
@@ -27,7 +23,7 @@ import { buildCustomDesignMessage, whatsappUrl } from "@/lib/order-message"
 
 /**
  * Homepage Custom Print Studio showcase section: interactive @tag & product filters,
- * multi-product photo switcher per design, WhatsApp references, and DTF calculators.
+ * multi-product photo switcher per design, and WhatsApp reference links.
  */
 export function CustomShowcase({
   designs,
@@ -66,7 +62,7 @@ export function CustomShowcase({
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-brand-bone/75 md:text-base">
                 Any artwork can be printed across our 240+ GSM drop-shoulder tees and 380+ GSM fleece hoodies. Filter by{" "}
-                <span className="font-semibold text-brand-accent">@tag</span> or garment, switch product mockups, or price your own cut instantly.
+                <span className="font-semibold text-brand-accent">@tag</span> or garment, switch product mockups, or share your idea on WhatsApp.
               </p>
             </div>
 
@@ -147,7 +143,6 @@ export function CustomShowcase({
                 const activeIdx = Math.min(mediaIdxMap[item.id] ?? 0, frames.length - 1)
                 const activeFrame = frames[activeIdx] ?? frames[0]
                 const productLabels = designProductLabels(item)
-                const calculators = customCalculatorsForDesign(item, activeFrame?.productLabel)
                 const refLabel = activeFrame?.productLabel ? `${item.title} (${activeFrame.productLabel})` : item.title
                 const refWaHref = whatsappUrl(settings.whatsappNumber, buildCustomDesignMessage({ referenceTitle: refLabel }))
 
@@ -223,17 +218,12 @@ export function CustomShowcase({
                             <WhatsAppIcon size={14} /> Use reference
                           </WhatsAppChatLink>
                         )}
-                        <div className="ml-auto flex flex-wrap items-center gap-3">
-                          {calculators.map((calc) => (
-                            <Link
-                              key={calc.href}
-                              href={calc.href}
-                              className="font-hud inline-flex items-center gap-1 text-[10px] text-brand-bone/80 hover:text-brand-accent"
-                            >
-                              {calc.shortLabel} ({formatBdt(calc.baseBdt)}+) <ArrowIcon size={12} />
-                            </Link>
-                          ))}
-                        </div>
+                        <Link
+                          href="/custom-design/"
+                          className="font-hud ml-auto inline-flex items-center gap-1 text-[10px] text-brand-bone/80 hover:text-brand-accent"
+                        >
+                          View in gallery <ArrowIcon size={12} />
+                        </Link>
                       </div>
                     </div>
                   </article>
@@ -243,30 +233,30 @@ export function CustomShowcase({
           </>
         )}
 
-        {/* Quick DTF Studio & Calculator Strip */}
+        {/* Quick Custom Order & Blanks Strip */}
         <div className="mt-10 grid gap-px border border-white/15 bg-white/15 md:grid-cols-3">
           <Link
-            href={CUSTOM_TEE_CONFIG.route}
+            href="/c/drop-shoulder-tees/"
             className="group flex flex-col justify-between bg-brand-graphite p-5 transition-colors hover:bg-brand-graphite-dark"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="font-hud text-[10px] text-brand-accent">240+ GSM Rib Tee</span>
               <ArrowIcon size={14} className="text-brand-bone/50 transition-transform group-hover:translate-x-1 group-hover:text-brand-accent" />
             </div>
-            <p className="display mt-2 text-2xl">Custom DTF Tee</p>
-            <p className="mt-1 text-xs text-brand-bone/70">Base {formatBdt(CUSTOM_TEE_CONFIG.customBasePriceBdt)} + live placement pricing</p>
+            <p className="display mt-2 text-2xl">Drop-Shoulder Tees</p>
+            <p className="mt-1 text-xs text-brand-bone/70">Browse heavyweight blanks ready for custom prints</p>
           </Link>
 
           <Link
-            href={CUSTOM_HOODIE_CONFIG.route}
+            href="/c/hoodies/"
             className="group flex flex-col justify-between bg-brand-graphite p-5 transition-colors hover:bg-brand-graphite-dark"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="font-hud text-[10px] text-brand-accent">380+ GSM Fleece</span>
               <ArrowIcon size={14} className="text-brand-bone/50 transition-transform group-hover:translate-x-1 group-hover:text-brand-accent" />
             </div>
-            <p className="display mt-2 text-2xl">Custom DTF Hoodie</p>
-            <p className="mt-1 text-xs text-brand-bone/70">Base {formatBdt(CUSTOM_HOODIE_CONFIG.customBasePriceBdt)} + live placement pricing</p>
+            <p className="display mt-2 text-2xl">Heavyweight Hoodies</p>
+            <p className="mt-1 text-xs text-brand-bone/70">Drop-shoulder brushed fleece built for DTF artwork</p>
           </Link>
 
           {generalWaHref ? (

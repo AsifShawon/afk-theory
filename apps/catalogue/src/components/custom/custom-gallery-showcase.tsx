@@ -1,21 +1,18 @@
 "use client"
 
-import { Link } from "next-view-transitions"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { clsx } from "clsx"
 import {
   collectCustomDesignTags,
-  formatBdt,
   formatCustomTag,
   normalizeCustomTag,
   type CatalogueCustomDesign,
   type CatalogueCustomDesignMedia,
 } from "@dtc/catalogue-core"
-import { ArrowIcon, CloseIcon, WhatsAppIcon } from "@/components/ui/icons"
+import { CloseIcon, WhatsAppIcon } from "@/components/ui/icons"
 import { Picture } from "@/components/ui/picture"
 import {
   collectGarmentFacets,
-  customCalculatorsForDesign,
   designProductLabels,
   filterCustomDesigns,
   resolveDesignMedia,
@@ -257,7 +254,6 @@ export function CustomGalleryShowcase({
               const activeIdx = Math.min(mediaIdxMap[item.id] ?? 0, frames.length - 1)
               const activeFrame = frames[activeIdx] ?? frames[0]
               const productLabels = designProductLabels(item)
-              const calculators = customCalculatorsForDesign(item, activeFrame?.productLabel)
               const refLabel = activeFrame?.productLabel ? `${item.title} (${activeFrame.productLabel})` : item.title
               const refWaHref = whatsappUrl(whatsappNumber, buildCustomDesignMessage({ referenceTitle: refLabel }))
 
@@ -354,25 +350,11 @@ export function CustomGalleryShowcase({
                       {refWaHref && (
                         <WhatsAppChatLink
                           href={refWaHref}
-                          className="btn-outline h-10 flex-1 border-brand-graphite px-4 text-xs text-brand-graphite hover:bg-brand-graphite hover:text-brand-bone sm:flex-none"
+                          className="btn-outline h-10 w-full border-brand-graphite px-5 text-xs text-brand-graphite hover:bg-brand-graphite hover:text-brand-bone sm:w-auto"
                         >
                           <WhatsAppIcon size={15} /> Use as reference
                         </WhatsAppChatLink>
                       )}
-                      {calculators.map((calc, ci) => (
-                        <Link
-                          key={calc.href}
-                          href={calc.href}
-                          className={clsx(
-                            "font-hud inline-flex h-10 items-center gap-1.5 border px-3.5 text-[10px] transition-colors",
-                            ci === 0
-                              ? "border-brand-graphite bg-brand-graphite text-brand-accent hover:bg-brand-graphite-light"
-                              : "border-brand-graphite/25 bg-white text-brand-graphite hover:border-brand-graphite"
-                          )}
-                        >
-                          {calc.shortLabel} ({formatBdt(calc.baseBdt)}+) <ArrowIcon size={12} />
-                        </Link>
-                      ))}
                     </div>
                   </div>
                 </article>
@@ -384,7 +366,6 @@ export function CustomGalleryShowcase({
             {filtered.map((item, idx) => {
               const frames = resolveDesignMedia(item)
               const productLabels = designProductLabels(item)
-              const calculators = customCalculatorsForDesign(item)
               const refWaHref = whatsappUrl(whatsappNumber, buildCustomDesignMessage({ referenceTitle: item.title }))
               const plateNumber = String(idx + 1).padStart(2, "0")
 
@@ -472,15 +453,6 @@ export function CustomGalleryShowcase({
                           <WhatsAppIcon size={17} /> Use this as a reference
                         </WhatsAppChatLink>
                       )}
-                      {calculators.map((calc) => (
-                        <Link
-                          key={calc.href}
-                          href={calc.href}
-                          className="font-hud inline-flex h-12 items-center gap-2 border border-brand-graphite/20 px-5 text-[11px] text-brand-graphite hover:border-brand-graphite"
-                        >
-                          {calc.shortLabel} ({formatBdt(calc.baseBdt)}+) <ArrowIcon size={14} />
-                        </Link>
-                      ))}
                     </div>
                   </div>
                 </li>

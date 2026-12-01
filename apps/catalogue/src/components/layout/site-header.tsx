@@ -146,10 +146,7 @@ export function SiteHeader({ nav, announcement }: { nav: NavData; announcement: 
               })}
               {plainLinks.map((link) => {
                 const isCustom = link.featured
-                const active =
-                  pathname === link.href ||
-                  pathname.startsWith(link.href) ||
-                  (isCustom && (pathname.startsWith("/custom-tee") || pathname.startsWith("/custom-hoodie")))
+                const active = pathname === link.href || pathname.startsWith(link.href)
                 return (
                   <li key={link.href} className="flex items-center">
                     <Link
@@ -308,16 +305,6 @@ function MegaPanel({ id, open, nav, onPointerEnter }: { id: PanelId; open: boole
               <li>
                 <Link href="/custom-design/" className="hover:text-brand-accent">
                   Custom designs
-                </Link>
-              </li>
-              <li>
-                <Link href="/custom-hoodie/" className="hover:text-brand-accent">
-                  Custom DTF hoodie
-                </Link>
-              </li>
-              <li>
-                <Link href="/custom-tee/" className="hover:text-brand-accent">
-                  Custom DTF tee
                 </Link>
               </li>
             </ul>

@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { href: "/categories", label: "Categories" },
   { href: "/collections", label: "Collections" },
   { href: "/custom-designs", label: "Custom gallery" },
+  { href: "/dtf-calculator", label: "DTF calculator" },
   { href: "/site-pages", label: "Pages" },
   { href: "/homepage", label: "Homepage" },
   { href: "/settings", label: "Settings" },

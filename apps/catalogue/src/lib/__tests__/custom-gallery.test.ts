@@ -1,11 +1,6 @@
 import assert from "node:assert/strict"
 import type { CatalogueCustomDesign, CatalogueImage } from "@dtc/catalogue-core"
-import {
-  collectGarmentFacets,
-  customCalculatorForGarment,
-  customCalculatorsForDesign,
-  filterCustomDesigns,
-} from "../custom-gallery"
+import { collectGarmentFacets, designProductLabels, filterCustomDesigns } from "../custom-gallery"
 
 let passed = 0
 function test(name: string, fn: () => void) {
@@ -78,23 +73,7 @@ test("collects garment facets across multi-product designs", () => {
     { key: "hoodie", label: "Hoodie", count: 2 },
     { key: "drop-shoulder tee", label: "Drop-shoulder tee", count: 1 },
   ])
-})
-
-test("maps garment types and multi-product designs to all matching DTF calculators", () => {
-  assert.equal(customCalculatorForGarment("Drop-shoulder tee").href, "/custom-tee/")
-  assert.equal(customCalculatorForGarment("Heavyweight fleece hoodie").baseBdt, 870)
-
-  const bothDefault = customCalculatorsForDesign(designs[0])
-  assert.deepEqual(
-    bothDefault.map((c) => c.href),
-    ["/custom-tee/", "/custom-hoodie/"]
-  )
-
-  const hoodieFirst = customCalculatorsForDesign(designs[0], "Hoodie")
-  assert.deepEqual(
-    hoodieFirst.map((c) => c.href),
-    ["/custom-hoodie/", "/custom-tee/"]
-  )
+  assert.deepEqual(designProductLabels(designs[0]), ["Drop-shoulder tee", "Hoodie"])
 })
 
 console.log(`custom-gallery: ${passed} tests passed`)

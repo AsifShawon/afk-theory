@@ -1,6 +1,5 @@
 "use client"
 
-import { Link } from "next-view-transitions"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { clsx } from "clsx"
 import { formatCustomTag, type CatalogueCustomDesignMedia } from "@dtc/catalogue-core"
@@ -246,16 +245,6 @@ export function CustomHeroSlider({
               ) : (
                 <MissingWhatsappFallback messengerHref={messengerHref} hasContactPage={hasContactPage} />
               )}
-
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-3">
-                <span className="font-hud text-[10px] text-brand-bone/55">Instant calculators:</span>
-                <Link href="/custom-tee/" className="font-hud text-[10px] text-brand-accent underline underline-offset-4 hover:text-brand-bone">
-                  Drop-Shoulder Tee (৳580+)
-                </Link>
-                <Link href="/custom-hoodie/" className="font-hud text-[10px] text-brand-accent underline underline-offset-4 hover:text-brand-bone">
-                  Hoodie (৳870+)
-                </Link>
-              </div>
             </div>
           </div>
         </div>

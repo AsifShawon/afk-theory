@@ -73,7 +73,7 @@ export function OrderDrawer({ settings }: { settings: SiteSettings }) {
             <ul className="divide-y divide-brand-graphite/10">
               {items.map((item) => {
                 const customGarment = getCustomGarmentConfig(item.slug)
-                const href = customGarment ? customGarment.route : `/products/${item.slug}/`
+                const href = customGarment ? "/custom-design/" : `/products/${item.slug}/`
                 return (
                 <li key={item.key} className="flex gap-4 py-5">
                   <div className="min-w-0 flex-1">
